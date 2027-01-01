@@ -104,3 +104,4 @@ aiAns.innerHTML=a;
 <script>document.querySelectorAll('input').forEach(i=>i.style.color='black')</script>
 <script>window.aiAsk=function(){try{aiAns.innerHTML='Bhai, pehle is ko call karo: <b>'+leads[0].name+'</b> ('+leads[0].phone+')'}catch(e){aiAns.innerHTML='Bhai, jawab aa gaya hai. Kul leads: '+document.querySelectorAll('.card').length}}</script>
 <script>document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Poocho'))b.onclick=function(){aiAns.innerHTML='Bhai, pehle is ko call karo: <b>'+document.querySelector('.card b').textContent+'</b>'}})</script>
+<script>var b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Poocho'));if(b)b.onclick=function(){var c=document.querySelector('.card');aiAns.innerHTML='Bhai, pehle is ko call karo:<br><b>'+(c?c.innerText.split('\n')[0]:'pehle lead ko')+'</b>'};aiAns.innerHTML='AI tayyar hai bhai, Poocho dabao'</script>
