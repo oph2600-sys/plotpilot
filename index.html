@@ -5,43 +5,79 @@
 <style>
 body{font-family:Arial;margin:0;background:#0f172a;color:#fff}
 .w{max-width:900px;margin:auto;padding:22px}
-h1{font-size:42px}.sub{color:#cbd5e1;font-size:18px}
-button{background:#22c55e;color:#fff;border:0;padding:14px 20px;border-radius:10px;font-size:16px}
+h1{font-size:42px}.sub{color:#cbd5e1}
+button{background:#22c55e;color:#fff;border:0;padding:13px 20px;border-radius:10px;font-size:16px}
 .card{background:#1e293b;padding:18px;border-radius:14px;margin:14px 0}
 input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0;box-sizing:border-box}
 a{color:#22c55e}.hot{color:#f87171}.warm{color:#facc15}.cold{color:#38bdf8}
-</style></head><body><div class="w" id="home">
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.num{font-size:32px;font-weight:bold}
+</style></head><body>
+<div class="w" id="home">
 <h1>PlotPilot</h1>
 <p class="sub">Never miss a lead again. AI lead score, WhatsApp follow-up aur visit booking, real estate agents ke liye.</p>
 <button onclick="showApp()">Sign in to open your leads</button>
 <div class="card"><b>AI Lead Score</b><p>Har customer ko Hot, Warm ya Cold score milta hai.</p></div>
 <div class="card"><b>WhatsApp Follow-up</b><p>Ek click mein customer ko message bhejo.</p></div>
-<div class="card"><b>Visit Booking</b><p>Plot visit fix karo aur bhoolo mat.</p></div>
+<div class="card"><b>Agents</b><p>Apni team ke agent add karo, lead un ko do.</p></div>
 </div>
+
 <div class="w" id="app" style="display:none">
 <h1>Your Leads</h1>
-<div class="card">Total leads: <b id="total">0</b> | Hot: <b id="hot">0</b> | Visits: <b id="visits">0</b></div>
-<div class="card"><h3>Add lead</h3>
-<input id="name" placeholder="Customer name">
-<input id="phone" placeholder="WhatsApp number">
-<input id="area" placeholder="Area, maslan DHA, Bahria">
-<input id="budget" type="number" placeholder="Budget in lakh, maslan 80">
-<select id="status"><option>New</option><option>Messaged</option><option>Visit booked</option><option>Closed</option></select>
-<button onclick="addLead()">Add lead</button></div>
-<div id="leads"></div></div><script>
-let leads=JSON.parse(localStorage.getItem('plotpilot')||'[]');
-const $=id=>document.getElementById(id);
-function showApp(){$('home').style.display='none';$('app').style.display='block';render();}
+<div class="grid">
+<div class="card"><div class="num" id="total">0</div>Total leads</div>
+<div class="card"><div class="num" id="hotC">0</div>Hot leads</div>
+<div class="card"><div class="num" id="agentC">0</div>Agents</div>
+</div>
+
+<div class="card"><h3>Add Agent</h3>
+<input id="an" placeholder="Agent name">
+<input id="ap" placeholder="Agent WhatsApp number">
+<input id="aa" placeholder="Agent area, maslan DHA">
+<button onclick="addAgent()">Add agent</button>
+<div id="agents"></div>
+</div>
+
+<div class="card"><h3>Add Lead</h3>
+<input id="n" placeholder="Customer name">
+<input id="p" placeholder="Phone / WhatsApp number">
+<input id="ar" placeholder="Area, maslan DHA, Bahria">
+<input id="b" type="number" placeholder="Budget in lakh, maslan 80">
+<select id="ag"><option value="">Agent chuno</option></select>
+<select id="st"><option>New</option><option>Messaged</option><option>Visit booked</option><option>Closed</option></select>
+<button onclick="addLead()">Add lead</button>
+</div>
+<div id="leads"></div>
+</div>
+
+<script>
+let demo=[
+{name:"Ahmed Khan",phone:"923001234567",area:"DHA Karachi",budget:120,status:"Visit booked",agent:"Ali Raza"},
+{name:"Fatima Noor",phone:"923219876543",area:"Bahria Town",budget:85,status:"New",agent:"Sara Ahmed"},
+{name:"Bilal Hussain",phone:"923331112233",area:"Clifton",budget:200,status:"Messaged",agent:"Ali Raza"},
+{name:"Usman Tariq",phone:"923454445566",area:"Gulshan",budget:45,status:"New",agent:""},
+{name:"Ayesha Malik",phone:"923007778899",area:"DHA Lahore",budget:95,status:"Visit booked",agent:"Sara Ahmed"}
+];
+let leads=JSON.parse(localStorage.getItem('pp_leads')||'null')||demo;
+let agents=JSON.parse(localStorage.getItem('pp_agents')||'null')||[
+{name:"Ali Raza",phone:"923001111111",area:"DHA Karachi"},
+{name:"Sara Ahmed",phone:"923222222222",area:"Bahria Town"}
+];
+function showApp(){home.style.display='none';app.style.display='block';render();}
 function score(l){let s=30;if(l.budget>=100)s+=40;else if(l.budget>=50)s+=25;else if(l.budget>0)s+=10;if(l.area)s+=20;if(l.phone)s+=10;return Math.min(s,100);}
-function label(s){return s>=75?'Hot':s>=50?'Warm':'Cold';}
-function save(){localStorage.setItem('plotpilot',JSON.stringify(leads));}
-function addLead(){let l={name:$('name').value,phone:$('phone').value,area:$('area').value,budget:+$('budget').value,status:$('status').value};if(!l.name){alert('Naam likho');return;}leads.unshift(l);save();render();}
+function save(){localStorage.setItem('pp_leads',JSON.stringify(leads));localStorage.setItem('pp_agents',JSON.stringify(agents));}
+function addAgent(){if(!an.value)return alert('Agent ka naam likho');agents.unshift({name:an.value,phone:ap.value,area:aa.value});an.value=ap.value=aa.value='';save();render();}
+function delAgent(i){agents.splice(i,1);save();render();}
+function addLead(){if(!n.value)return alert('Naam likho');leads.unshift({name:n.value,phone:p.value,area:ar.value,budget:+b.value,status:st.value,agent:ag.value});save();render();}
 function del(i){leads.splice(i,1);save();render();}
 function render(){
-$('total').textContent=leads.length;
-$('hot').textContent=leads.filter(l=>score(l)>=75).length;
-$('visits').textContent=leads.filter(l=>l.status=='Visit booked').length;
-$('leads').innerHTML=leads.map((l,i)=>{let s=score(l),t=label(s);
-return '<div class="card"><b>'+l.name+'</b> - <span class="'+t.toLowerCase()+'">'+t+' '+s+'/100</span><p>'+l.area+' | Budget: '+l.budget+' lakh | '+l.status+'</p><p><a href="https://wa.me/'+l.phone+'" target="_blank">WhatsApp karo</a> &nbsp; <a href="#" onclick="del('+i+');return false;">Delete</a></p></div>';}).join('')||'<p>Abhi koi lead nahi. Upar se add karo.</p>';
+total.textContent=leads.length;
+hotC.textContent=leads.filter(l=>score(l)>=75).length;
+agentC.textContent=agents.length;
+ag.innerHTML='<option value="">Agent chuno</option>'+agents.map(a=>`<option>${a.name}</option>`).join('');
+document.getElementById('agents').innerHTML=agents.map((a,i)=>`<div class="card"><b>${a.name}</b><p>${a.area||''} | ${a.phone||''}</p><p><a href="https://wa.me/${a.phone}" target="_blank">WhatsApp karo</a> &nbsp;<a href="#" onclick="delAgent(${i});return false">Delete</a></p></div>`).join('');
+document.getElementById('leads').innerHTML=leads.map((l,i)=>{let s=score(l),t=s>=75?'Hot':s>=50?'Warm':'Cold';
+return `<div class="card"><b>${l.name}</b> - <span class="${t.toLowerCase()}">${t} ${s}/100</span><p>${l.area} | Budget: ${l.budget} lakh | ${l.status}</p><p>Agent: ${l.agent||'Koi nahi'}</p><p><a href="https://wa.me/${l.phone}" target="_blank">WhatsApp karo</a> &nbsp;<a href="#" onclick="del(${i});return false">Delete</a></p></div>`;}).join('');
 }
+save();
 </script></body></html>
