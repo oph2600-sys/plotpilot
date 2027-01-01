@@ -80,4 +80,24 @@ document.getElementById('leads').innerHTML=leads.map((l,i)=>{let s=score(l),t=s>
 return `<div class="card"><b>${l.name}</b> - <span class="${t.toLowerCase()}">${t} ${s}/100</span><p>${l.area} | Budget: ${l.budget} lakh | ${l.status}</p><p>Agent: ${l.agent||'Koi nahi'}</p><p><a href="https://wa.me/${l.phone}" target="_blank">WhatsApp karo</a> &nbsp;<a href="#" onclick="del(${i});return false">Delete</a></p></div>`;}).join('');
 }
 save();
-</script></body></html>
+</script></body></html><div id="aiBtn" onclick="aiBox.style.display=aiBox.style.display=='block'?'none':'block'" style="position:fixed;right:16px;bottom:90px;background:#111;color:#fff;padding:14px 18px;border-radius:30px;font-weight:bold;z-index:99;box-shadow:0 4px 14px #0006">🤖 AI se poocho</div>
+<div id="aiBox" style="display:none;position:fixed;left:12px;right:12px;bottom:150px;background:#fff;border-radius:16px;padding:14px;z-index:99;box-shadow:0 4px 20px #0005">
+<b>🤖 PlotPilot AI</b>
+<p id="aiAns" style="font-size:14px;line-height:1.5">Mujh se poocho: kitni leads hain? Kis ko call karun? Ali Raza ki leads?</p>
+<input id="aiQ" placeholder="Sawal likho..." style="width:72%;padding:11px;border:1px solid #ccc;border-radius:10px">
+<button onclick="aiAsk()" style="padding:11px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:bold">Poocho</button>
+</div>
+<script>
+function aiAsk(){
+let q=aiQ.value.toLowerCase(),a='';
+let list=x=>x.length?x.map(l=>l.name+' ('+(l.area||'')+', '+(l.budget||0)+' lakh, Agent: '+(l.agent||l.ag||'-')+')').join('<br>'):'Koi lead nahi mili.';
+if(q.includes('kitni')||q.includes('total'))a='Total '+leads.length+' leads hain, '+agents.length+' agents hain.';
+else if(q.includes('call')){let l=[...leads].sort((x,y)=>score(y)-score(x))[0];a=l?'Sab se pehle <b>'+l.name+'</b> ko call karo. Score '+score(l)+'/100 hai.<br>'+list([l]):'Abhi koi lead nahi hai.';}
+else if(q.includes('hot'))a='Hot leads:<br>'+list(leads.filter(l=>score(l)>=70));
+else if(q.includes('ali'))a='Ali Raza ki leads:<br>'+list(leads.filter(l=>(l.agent||l.ag||'').toLowerCase().includes('ali')));
+else if(q.includes('sara'))a='Sara Ahmed ki leads:<br>'+list(leads.filter(l=>(l.agent||l.ag||'').toLowerCase().includes('sara')));
+else if(q.includes('budget'))a='Zyada budget wale pehle:<br>'+list([...leads].sort((x,y)=>y.budget-x.budget));
+else{let f=leads.filter(l=>(l.name+' '+l.area).toLowerCase().split(' ').some(w=>w&&q.includes(w)));a=f.length?list(f):'Ye pooch kar dekho:<br>• Kitni leads hain?<br>• Kis ko call karun?<br>• Hot leads dikhao<br>• Ali Raza ki leads';}
+aiAns.innerHTML=a;
+}
+                           </script>
