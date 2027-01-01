@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlotPilot</title>
+<style>
+body{font-family:Arial;margin:0;background:#0f172a;color:#fff}
+.w{max-width:900px;margin:auto;padding:22px}
+h1{font-size:42px}.sub{color:#cbd5e1;font-size:18px}
+button{background:#22c55e;color:#fff;border:0;padding:14px 20px;border-radius:10px;font-size:16px}
+.card{background:#1e293b;padding:18px;border-radius:14px;margin:14px 0}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0;box-sizing:border-box}
+a{color:#22c55e}.hot{color:#f87171}.warm{color:#facc15}.cold{color:#38bdf8}
+</style></head><body><div class="w" id="home">
+<h1>PlotPilot</h1>
+<p class="sub">Never miss a lead again. AI lead score, WhatsApp follow-up aur visit booking, real estate agents ke liye.</p>
+<button onclick="showApp()">Sign in to open your leads</button>
+<div class="card"><b>AI Lead Score</b><p>Har customer ko Hot, Warm ya Cold score milta hai.</p></div>
+<div class="card"><b>WhatsApp Follow-up</b><p>Ek click mein customer ko message bhejo.</p></div>
+<div class="card"><b>Visit Booking</b><p>Plot visit fix karo aur bhoolo mat.</p></div>
+</div>
+<div class="w" id="app" style="display:none">
+<h1>Your Leads</h1>
+<div class="card">Total leads: <b id="total">0</b> | Hot: <b id="hot">0</b> | Visits: <b id="visits">0</b></div>
+<div class="card"><h3>Add lead</h3>
+<input id="name" placeholder="Customer name">
+<input id="phone" placeholder="WhatsApp number">
+<input id="area" placeholder="Area, maslan DHA, Bahria">
+<input id="budget" type="number" placeholder="Budget in lakh, maslan 80">
+<select id="status"><option>New</option><option>Messaged</option><option>Visit booked</option><option>Closed</option></select>
+<button onclick="addLead()">Add lead</button></div>
+<div id="leads"></div></div><script>
+let leads=JSON.parse(localStorage.getItem('plotpilot')||'[]');
+const $=id=>document.getElementById(id);
+function showApp(){$('home').style.display='none';$('app').style.display='block';render();}
+function score(l){let s=30;if(l.budget>=100)s+=40;else if(l.budget>=50)s+=25;else if(l.budget>0)s+=10;if(l.area)s+=20;if(l.phone)s+=10;return Math.min(s,100);}
+function label(s){return s>=75?'Hot':s>=50?'Warm':'Cold';}
+function save(){localStorage.setItem('plotpilot',JSON.stringify(leads));}
+function addLead(){let l={name:$('name').value,phone:$('phone').value,area:$('area').value,budget:+$('budget').value,status:$('status').value};if(!l.name){alert('Naam likho');return;}leads.unshift(l);save();render();}
+function del(i){leads.splice(i,1);save();render();}
+function render(){
+$('total').textContent=leads.length;
+$('hot').textContent=leads.filter(l=>score(l)>=75).length;
+$('visits').textContent=leads.filter(l=>l.status=='Visit booked').length;
+$('leads').innerHTML=leads.map((l,i)=>{let s=score(l),t=label(s);
+return '<div class="card"><b>'+l.name+'</b> - <span class="'+t.toLowerCase()+'">'+t+' '+s+'/100</span><p>'+l.area+' | Budget: '+l.budget+' lakh | '+l.status+'</p><p><a href="https://wa.me/'+l.phone+'" target="_blank">WhatsApp karo</a> &nbsp; <a href="#" onclick="del('+i+');return false;">Delete</a></p></div>';}).join('')||'<p>Abhi koi lead nahi. Upar se add karo.</p>';
+}
+</script></body></html>
